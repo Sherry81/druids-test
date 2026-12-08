@@ -1,4 +1,4 @@
-"""CatVTON backend (https://github.com/Zheng-Chong/CatVTON, CC BY-NC-SA 4.0 weights).
+"""CatVTON backend (https://huggingface.co/spaces/zhengchong/CatVTON (source; original GitHub repo was removed), CC BY-NC-SA 4.0 weights).
 
 Requires a CUDA GPU (T4 is enough in fp16), the CatVTON repo on disk (env CATVTON_DIR, default
 ./third_party/CatVTON) and its weights from the Hugging Face hub (downloaded on first use).

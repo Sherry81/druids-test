@@ -4,13 +4,18 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 echo "== [1/3] CatVTON source"
-CATVTON_REF="${CATVTON_REF:-main}"
+# The original GitHub repo (Zheng-Chong/CatVTON) has been removed; the authors' Hugging Face Space
+# carries the same source. Pinned to the commit this project was verified against.
+CATVTON_URL="${CATVTON_URL:-https://huggingface.co/spaces/zhengchong/CatVTON}"
+CATVTON_REF="${CATVTON_REF:-24a6952918a8c6168b89ae32ad61e7e447e3987b}"
 if [ ! -f third_party/CatVTON/model/pipeline.py ]; then
   rm -rf third_party/CatVTON
   mkdir -p third_party
-  git clone --depth 50 https://github.com/Zheng-Chong/CatVTON.git third_party/CatVTON
+  # skip LFS demo images; only the python source is needed (weights come from the HF model repo)
+  GIT_TERMINAL_PROMPT=0 GIT_LFS_SKIP_SMUDGE=1 git clone -q "$CATVTON_URL" third_party/CatVTON
 fi
-git -C third_party/CatVTON checkout -q "$CATVTON_REF" || echo "warning: could not checkout $CATVTON_REF, using default branch"
+GIT_LFS_SKIP_SMUDGE=1 git -C third_party/CatVTON checkout -q "$CATVTON_REF" \
+  || echo "warning: could not checkout $CATVTON_REF, using latest"
 echo "CatVTON at $(git -C third_party/CatVTON rev-parse --short HEAD)"
 
 echo "== [2/3] python dependencies"
