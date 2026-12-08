@@ -247,7 +247,11 @@ def cover_base(gen: np.ndarray, hard: np.ndarray, plan: FitPlan, max_dist: int =
     """
     from scipy.ndimage import distance_transform_edt
 
-    exposed = plan.must_cover & ~hard
+    # The base garment's mask is a hard threshold; in the reference it is surrounded by a 1-2px
+    # anti-aliased rim plus a bright sharpening halo. Cover that rim too (4 render px ~ 2.5 canvas
+    # px), or it shows as a thin light line along the new garment's edge (e.g. shoulders).
+    must = cv2.dilate(plan.must_cover.astype(np.uint8), _disk(4)) > 0
+    exposed = must & ~hard & ~plan.protect
     if plan.opening_zone is not None:
         exposed &= ~plan.opening_zone
     if exposed.sum() == 0 or hard.sum() == 0:
@@ -282,7 +286,7 @@ def cover_base(gen: np.ndarray, hard: np.ndarray, plan: FitPlan, max_dist: int =
     den = cv2.GaussianBlur(s, (0, 0), sig)[..., None]
     low = num / np.maximum(den, 1e-4)
     # high frequency (fabric texture only) borrowed from mirrored interior positions
-    hp = f - cv2.GaussianBlur(f, (0, 0), 1.5)
+    hp = np.clip(f - cv2.GaussianBlur(f, (0, 0), 1.5), -10, 10)  # fabric grain only; no specks
     _, (iy, ix) = distance_transform_edt(~src, return_indices=True)
     fy, fx = np.nonzero(region)
     qy, qx = iy[fy, fx], ix[fy, fx]

@@ -4,10 +4,10 @@
 
 | Example | Status | ΔE00 vs product | Base garment visible | Halo (L*) | Opaque pixels identical | Overlay diff |
 |---|---|---|---|---|---|---|
-| Short-sleeve top — polo, midnight piqué | pass | 1.80 | 0.95% | 2.5 | yes | ≤1 (rounding) |
-| Zippered midlayer — half-zip, burgundy fleece | pass | 0.99 | 0.13% | 2.8 | yes | 0 |
-| Shorts — stone chino | pass | 0.64 | 0.00% | 1.3 | yes | ≤1 (rounding) |
-| Bonus trousers — olive cargo | pass | 1.90 | 0.27% | 2.1 | yes | 0 |
+| Short-sleeve top — polo, midnight piqué | pass | 1.80 | 0.86% | 2.2 | yes | ≤1 (rounding) |
+| Zippered midlayer — half-zip, burgundy fleece | pass | 0.80 | 0.00% | 2.8 | yes | 0 |
+| Shorts — stone chino | pass | 0.64 | 0.05% | 2.9 | yes | ≤1 (rounding) |
+| Bonus trousers — olive cargo | pass | 1.90 | 0.16% | 2.1 | yes | 0 |
 
 Every output is **1122 × 1402**, the mannequin reference's native size. Each folder in [examples/](examples/) contains:
 - the product photo and the mannequin reference
@@ -64,7 +64,7 @@ Extraction runs at the render's own 768×1024 resolution, not the canvas:
    - change versus the untouched base.
 2. **Residue suppression.** Pixels much closer to a mannequin colour than to the product are excluded, but only against mannequin colours that are actually distinct from the product. Navy vs grey tee isn't tested; navy vs plaster is.
 3. **GrabCut, seeded by that map.** A small morphological opening trims cast-shadow tails under cuffs.
-4. **Coverage fill.** Where the render's silhouette is slightly narrower than the base tee (it happened on the polo shoulders), thin slivers are filled with the garment's own colour, using garment-only normalized convolution, plus mirrored fabric texture. Necklines and plackets are never filled.
+4. **Coverage fill.** Where the render's silhouette is slightly narrower than the base tee (it happened on the polo shoulders), thin slivers, plus the base garment's 1–2 px anti-aliased rim and sharpening halo, are filled with the garment's own colour, using garment-only normalized convolution, plus mirrored fabric texture. Necklines and plackets are never filled.
 5. **Closed-form matting** (pymatting) on a 3 px trimap band:
    - confidently non-garment pixels are fixed as background, so narrow gaps such as the underarm wedge aren't "closed" by matting;
    - foreground colour estimation removes the background's colour from edge pixels, so there are no light or dark halos.

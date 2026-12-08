@@ -76,21 +76,21 @@
     "ranking": [
       {
         "candidate": 2,
-        "score": 6.4,
-        "delta_e": 3.82,
-        "off_palette": 0.0127,
+        "score": 6.33,
+        "delta_e": 3.83,
+        "off_palette": 0.0123,
         "garment_lab_median": [
-          22.5,
+          22.52,
           28.83,
           11.86
         ],
         "uncovered_base": 0.0,
         "residue": 0.0001,
-        "area_ratio": 0.794,
+        "area_ratio": 0.801,
         "clipped": 0.0,
         "fragments": 0,
         "fill": {
-          "filled_px": 4378,
+          "filled_px": 6809,
           "left_exposed_px": 0,
           "trimmed_px": 1080
         },
@@ -98,21 +98,21 @@
       },
       {
         "candidate": 0,
-        "score": 14.14,
+        "score": 14.08,
         "delta_e": 3.55,
-        "off_palette": 0.0115,
+        "off_palette": 0.0112,
         "garment_lab_median": [
           22.78,
-          29.09,
+          29.11,
           9.46
         ],
         "uncovered_base": 0.0275,
         "residue": 0.0001,
-        "area_ratio": 0.775,
+        "area_ratio": 0.782,
         "clipped": 0.0,
         "fragments": 0,
         "fill": {
-          "filled_px": 4298,
+          "filled_px": 6764,
           "left_exposed_px": 0,
           "trimmed_px": 4361
         },
@@ -120,21 +120,21 @@
       },
       {
         "candidate": 1,
-        "score": 19.33,
-        "delta_e": 2.15,
-        "off_palette": 0.0125,
+        "score": 19.28,
+        "delta_e": 2.16,
+        "off_palette": 0.0122,
         "garment_lab_median": [
-          20.83,
-          26.25,
+          20.85,
+          26.26,
           8.09
         ],
         "uncovered_base": 0.0484,
         "residue": 0.0004,
-        "area_ratio": 0.747,
+        "area_ratio": 0.754,
         "clipped": 0.0,
         "fragments": 0,
         "fill": {
-          "filled_px": 3456,
+          "filled_px": 5842,
           "left_exposed_px": 0,
           "trimmed_px": 3974
         },
@@ -142,21 +142,21 @@
       },
       {
         "candidate": 3,
-        "score": 20.26,
-        "delta_e": 3.24,
-        "off_palette": 0.0117,
+        "score": 20.24,
+        "delta_e": 3.3,
+        "off_palette": 0.0113,
         "garment_lab_median": [
-          22.23,
-          27.85,
+          22.33,
+          27.84,
           10.34
         ],
         "uncovered_base": 0.0488,
         "residue": 0.0001,
-        "area_ratio": 0.748,
+        "area_ratio": 0.755,
         "clipped": 0.0,
         "fragments": 0,
         "fill": {
-          "filled_px": 4550,
+          "filled_px": 6974,
           "left_exposed_px": 0,
           "trimmed_px": 12821
         },
@@ -167,32 +167,32 @@
   "extraction": {
     "parser": true,
     "band": 3,
-    "semi_px": 8773,
+    "semi_px": 8455,
     "color_correction": {
       "applied": true,
       "delta_lab": [
-        -3.29,
+        -3.35,
         -1.1,
         -2.45
       ]
     },
     "composite": {
-      "opaque_px": 169869,
-      "semi_px": 8464,
-      "shadow_px": 14602
+      "opaque_px": 171616,
+      "semi_px": 8260,
+      "shadow_px": 14514
     }
   },
   "metrics": {
-    "delta_e": 0.99,
-    "off_palette": 0.0074,
+    "delta_e": 0.8,
+    "off_palette": 0.0073,
     "garment_lab_median": [
-      19.09,
-      27.68,
-      9.39
+      18.81,
+      27.57,
+      9.32
     ],
-    "uncovered_base": 0.0013,
+    "uncovered_base": 0.0,
     "residue": 0.0,
-    "area_ratio": 0.793,
+    "area_ratio": 0.8,
     "clipped": 0.0,
     "fragments": 0
   },
@@ -211,21 +211,21 @@
     ],
     "sizes_match": true,
     "transparent_mode": "RGBA",
-    "opaque_pixels": 169869,
+    "opaque_pixels": 171616,
     "opaque_pixels_identical": true,
     "overlay_on_base_max_diff_excl_shadow": 0,
     "overlay_on_base_max_diff_opaque": 0,
-    "background_alpha_zero_px": 1394711,
-    "halo_L": 2.82
+    "background_alpha_zero_px": 1393168,
+    "halo_L": 2.83
   },
   "timings_s": {
     "load": 0.12,
-    "prep": 1.46,
-    "generate": 1.11,
-    "rank": 28.36,
-    "matte_composite": 1.07,
-    "qa": 1.55,
-    "total": 33.66
+    "prep": 1.55,
+    "generate": 1.2,
+    "rank": 31.53,
+    "matte_composite": 1.13,
+    "qa": 1.64,
+    "total": 37.17
   },
   "timings_s_colab_t4": {
     "load": 0.09,
