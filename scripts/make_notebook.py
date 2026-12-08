@@ -28,7 +28,7 @@ cells = [
              "sh(f'git fetch -q origin {BRANCH} && git reset -q --hard origin/{BRANCH} && git log --oneline -1')"),
     ("code", "sh('bash scripts/setup_gpu.sh')"),
     ("md", "## Required examples (short-sleeve top, zippered midlayer, shorts)\nFirst run downloads ~5 GB of weights."),
-    ("code", "sh('python scripts/run_examples.py --out outputs')"),
+    ("code", "sh('python -u scripts/run_examples.py --out outputs')"),
     ("code", "from IPython.display import Image, display\nimport glob\n"
              "for p in sorted(glob.glob('outputs/*/preview/*_contact_sheet.png')):\n"
              "    print(p); display(Image(p, width=1400))\n"
@@ -37,9 +37,9 @@ cells = [
     ("md", "## Any product (CLI)"),
     ("code", "sh('vton run -p Mens_Virtual_Try_On_Assets/products/04_men_pants/olive_cargo.png -c trousers -m men_mannequin')"),
     ("md", "## Robustness sweep over every product (accessories are expected to be flagged `review`)"),
-    ("code", "# sh('python scripts/run_examples.py --all --out outputs_all')"),
+    ("code", "# sh('python -u scripts/run_examples.py --all --out outputs_all')"),
     ("md", "## Upload UI (public Gradio link) — remove the # to run; stop the cell when done"),
-    ("code", "# sh('python app.py --share')"),
+    ("code", "# sh('python -u app.py --share')"),
     ("md", "## Download results"),
     ("code", "n = len(glob.glob('outputs/*/*_mannequin.png'))\n"
              "assert n > 0, 'No outputs were produced - check the cells above'\n"
