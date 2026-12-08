@@ -4,8 +4,8 @@
 
 | Example | Status | ΔE00 vs product | Base garment visible | Halo (L*) | Opaque pixels identical | Overlay diff |
 |---|---|---|---|---|---|---|
-| Short-sleeve top — polo, midnight piqué | pass | 1.80 | 0.96% | 2.6 | yes | ≤1 (rounding) |
-| Zippered midlayer — half-zip, burgundy fleece | pass | 0.90 | 0.72% | 3.0 | yes | 0 |
+| Short-sleeve top — polo, midnight piqué | pass | 1.80 | 0.95% | 2.5 | yes | ≤1 (rounding) |
+| Zippered midlayer — half-zip, burgundy fleece | pass | 0.99 | 0.13% | 2.8 | yes | 0 |
 | Shorts — stone chino | pass | 0.64 | 0.00% | 1.3 | yes | ≤1 (rounding) |
 | Bonus trousers — olive cargo | pass | 1.90 | 0.27% | 2.1 | yes | 0 |
 
@@ -90,7 +90,9 @@ This was resolved over three iterations.
 2. **Grey plaster neck kept inside the stand collar.** The parser's soft boundary marked it as garment. The colour-residue check was switched off because the product's colours included the **zip's grey metal**, which made the fleece look "inseparable" from the grey tee.
    - **Fix:** separability is measured on dominant fabric colours only (≥5% of pixels), and per mannequin colour cluster.
 3. **The ranking then preferred a seed that invented a light-grey turtleneck** under the collar. Its colour scores were fine, because a small patch barely moves a median.
-   - **Fix:** an off-palette penalty in ranking, and off-palette pixels inside the neckline opening are never treated as garment. The selected render is now the zipped burgundy stand collar that matches the product.
+   - **Fix:** an off-palette penalty in ranking. The selected render is now the zipped burgundy stand collar that matches the product.
+4. **A first attempt at cleaning the neckline over-corrected.** Dropping every off-palette pixel inside the opening also removed the dark zip tape and the shadowed inner collar. The grey base tee then showed through in blotches, which was only visible at 200%.
+   - **Fix:** remove only off-palette regions that **touch the garment's outer edge**, such as shadowed plaster neck above the collar or an invented undershirt. Regions enclosed by fabric, like zip tape, are kept.
 
 ## When the workflow flags results for review
 

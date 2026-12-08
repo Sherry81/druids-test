@@ -212,7 +212,9 @@ def run(cfg: RunConfig, log=print) -> dict:
                                                p_parse_full=p_full)
         parser_used = parser_used or pinfo.get("parser", False)
         hard = matting.segment(g, p, plan_g)
+        hard, tinfo = matting.trim_opening(g, hard, plan_g, palette)
         g_fill, hard, finfo = matting.cover_base(g, hard, plan_g)
+        finfo = {**finfo, **tinfo}
         m = qa.candidate_metrics(g_fill, hard.astype(np.float32), plan_g, base_g, masks_g, prod.lab_stats["median"],
                                  palette)
         s = qa.candidate_score(m)

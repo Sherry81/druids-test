@@ -89,7 +89,8 @@
         "fragments": 0,
         "fill": {
           "filled_px": 3502,
-          "left_exposed_px": 0
+          "left_exposed_px": 0,
+          "trimmed_px": 0
         },
         "colour_sep": 1.39
       },
@@ -110,7 +111,8 @@
         "fragments": 0,
         "fill": {
           "filled_px": 1968,
-          "left_exposed_px": 0
+          "left_exposed_px": 0,
+          "trimmed_px": 0
         },
         "colour_sep": 1.39
       },
@@ -131,7 +133,8 @@
         "fragments": 0,
         "fill": {
           "filled_px": 1628,
-          "left_exposed_px": 0
+          "left_exposed_px": 0,
+          "trimmed_px": 0
         },
         "colour_sep": 1.39
       },
@@ -152,7 +155,8 @@
         "fragments": 0,
         "fill": {
           "filled_px": 1213,
-          "left_exposed_px": 0
+          "left_exposed_px": 0,
+          "trimmed_px": 0
         },
         "colour_sep": 1.39
       }
@@ -213,13 +217,13 @@
     "halo_L": 1.25
   },
   "timings_s": {
-    "load": 0.08,
-    "prep": 0.92,
-    "generate": 0.72,
-    "rank": 26.32,
-    "matte_composite": 1.03,
-    "qa": 1.49,
-    "total": 30.56
+    "load": 0.09,
+    "prep": 0.9,
+    "generate": 0.66,
+    "rank": 28.75,
+    "matte_composite": 0.99,
+    "qa": 1.47,
+    "total": 32.86
   },
   "timings_s_colab_t4": {
     "load": 0.13,

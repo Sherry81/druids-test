@@ -167,12 +167,8 @@ def garment_probability(gen: np.ndarray, base: np.ndarray, plan: FitPlan, produc
         residue = dg > dm + 8
         p = np.where(residue, np.minimum(p, 0.1), p)
         info["residue_suppressed_px"] = int((residue & R).sum())
-    # Inside a neckline/placket opening, anything not in the product's palette (e.g. an undershirt
-    # the model invented) is not part of this garment.
-    if plan.opening_zone is not None:
-        oz = plan.opening_zone[ys, xs]
-        d_main = _min_dist(lab_g, c_fg_main)
-        p = np.where(oz & (d_main > OFF_PALETTE_DE), np.minimum(p, 0.1), p)
+    # Neckline openings are handled after segmentation by `trim_opening` (edge-connected off-palette
+    # regions only); invented undershirts are also penalised at candidate level.
     p[~R] = 0.0
     full = np.zeros((H, W), np.float32)
     full[ys, xs] = p
@@ -210,6 +206,34 @@ def segment(gen: np.ndarray, p: np.ndarray, plan: FitPlan) -> np.ndarray:
     full[ys, xs] = m
     full &= ~plan.protect
     return full
+
+
+def trim_opening(gen: np.ndarray, hard: np.ndarray, plan: FitPlan, palette: np.ndarray) -> tuple[np.ndarray, dict]:
+    """Inside a neckline opening, remove off-palette regions that touch the garment's outer edge
+    (shadowed plaster neck above a collar, an invented undershirt), but keep off-palette regions
+    enclosed by fabric (zip tape, inner-collar shadow) -- removing those exposes the base tee in
+    blotches."""
+    if plan.opening_zone is None or hard.sum() == 0:
+        return hard, {"trimmed_px": 0}
+    oz = plan.opening_zone
+    ys, xs = _bbox(oz & hard, 6, hard.shape) if (oz & hard).any() else (slice(0, 0), slice(0, 0))
+    if ys.stop == 0:
+        return hard, {"trimmed_px": 0}
+    lab = to_lab(gen[ys, xs]).astype(np.float32)
+    off = (_min_dist(lab, palette) > OFF_PALETTE_DE) & hard[ys, xs] & oz[ys, xs]
+    off = cv2.morphologyEx(off.astype(np.uint8), cv2.MORPH_OPEN, _disk(1)) > 0
+    outside = cv2.dilate((~hard[ys, xs]).astype(np.uint8), _disk(2)) > 0
+    n, lab_cc = cv2.connectedComponents(off.astype(np.uint8), connectivity=8)
+    remove = np.zeros_like(off)
+    for k in range(1, n):
+        comp = lab_cc == k
+        if (comp & outside).any():
+            remove |= comp
+    # remove repeatedly-exposed rims: a region touching the edge may shelter a thin inner rim
+    remove = cv2.dilate(remove.astype(np.uint8), _disk(1)).astype(bool) & off
+    out = hard.copy()
+    out[ys, xs] &= ~remove
+    return out, {"trimmed_px": int(remove.sum())}
 
 
 def cover_base(gen: np.ndarray, hard: np.ndarray, plan: FitPlan, max_dist: int = 26) -> tuple[np.ndarray, np.ndarray, dict]:

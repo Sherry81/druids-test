@@ -76,85 +76,89 @@
     "ranking": [
       {
         "candidate": 2,
-        "score": 7.32,
-        "delta_e": 3.83,
-        "off_palette": 0.0084,
+        "score": 6.4,
+        "delta_e": 3.82,
+        "off_palette": 0.0127,
         "garment_lab_median": [
           22.5,
           28.83,
-          11.87
+          11.86
         ],
-        "uncovered_base": 0.0059,
+        "uncovered_base": 0.0,
         "residue": 0.0001,
-        "area_ratio": 0.79,
+        "area_ratio": 0.794,
         "clipped": 0.0,
         "fragments": 0,
         "fill": {
-          "filled_px": 4401,
-          "left_exposed_px": 0
+          "filled_px": 4378,
+          "left_exposed_px": 0,
+          "trimmed_px": 1080
         },
         "colour_sep": 26.57
       },
       {
         "candidate": 0,
-        "score": 14.27,
+        "score": 14.14,
         "delta_e": 3.55,
-        "off_palette": 0.0108,
+        "off_palette": 0.0115,
         "garment_lab_median": [
           22.78,
           29.09,
           9.46
         ],
-        "uncovered_base": 0.0284,
+        "uncovered_base": 0.0275,
         "residue": 0.0001,
-        "area_ratio": 0.774,
+        "area_ratio": 0.775,
         "clipped": 0.0,
         "fragments": 0,
         "fill": {
-          "filled_px": 4305,
-          "left_exposed_px": 0
+          "filled_px": 4298,
+          "left_exposed_px": 0,
+          "trimmed_px": 4361
         },
         "colour_sep": 26.57
       },
       {
         "candidate": 1,
-        "score": 18.74,
+        "score": 19.33,
         "delta_e": 2.15,
-        "off_palette": 0.0088,
+        "off_palette": 0.0125,
         "garment_lab_median": [
           20.83,
           26.25,
           8.09
         ],
-        "uncovered_base": 0.0493,
-        "residue": 0.0001,
-        "area_ratio": 0.746,
+        "uncovered_base": 0.0484,
+        "residue": 0.0004,
+        "area_ratio": 0.747,
         "clipped": 0.0,
         "fragments": 0,
         "fill": {
-          "filled_px": 3821,
-          "left_exposed_px": 0
+          "filled_px": 3456,
+          "left_exposed_px": 0,
+          "trimmed_px": 3974
         },
         "colour_sep": 26.57
       },
       {
         "candidate": 3,
-        "score": 20.66,
-        "delta_e": 3.26,
-        "off_palette": 0.0131,
+        "score": 20.26,
+        "delta_e": 3.24,
+        "off_palette": 0.0117,
         "garment_lab_median": [
-          22.26,
-          27.84,
+          22.23,
+          27.85,
           10.34
         ],
-        "uncovered_base": 0.049,
-        "residue": 0.0002,
-        "area_ratio": 0.751,
+        "uncovered_base": 0.0488,
+        "residue": 0.0001,
+        "area_ratio": 0.748,
         "clipped": 0.0,
         "fragments": 0,
         "fill": {
-          "filled_px": 4409,
-          "left_exposed_px": 0
+          "filled_px": 4550,
+          "left_exposed_px": 0,
+          "trimmed_px": 12821
         },
         "colour_sep": 26.57
       }
@@ -163,32 +167,32 @@
   "extraction": {
     "parser": true,
     "band": 3,
-    "semi_px": 9983,
+    "semi_px": 8773,
     "color_correction": {
       "applied": true,
       "delta_lab": [
-        -3.33,
+        -3.29,
         -1.1,
         -2.45
       ]
     },
     "composite": {
-      "opaque_px": 168392,
-      "semi_px": 9554,
-      "shadow_px": 14699
+      "opaque_px": 169869,
+      "semi_px": 8464,
+      "shadow_px": 14602
     }
   },
   "metrics": {
-    "delta_e": 0.9,
-    "off_palette": 0.0034,
+    "delta_e": 0.99,
+    "off_palette": 0.0074,
     "garment_lab_median": [
-      18.97,
-      27.63,
-      9.33
+      19.09,
+      27.68,
+      9.39
     ],
-    "uncovered_base": 0.0072,
+    "uncovered_base": 0.0013,
     "residue": 0.0,
-    "area_ratio": 0.79,
+    "area_ratio": 0.793,
     "clipped": 0.0,
     "fragments": 0
   },
@@ -207,21 +211,21 @@
     ],
     "sizes_match": true,
     "transparent_mode": "RGBA",
-    "opaque_pixels": 168392,
+    "opaque_pixels": 169869,
     "opaque_pixels_identical": true,
     "overlay_on_base_max_diff_excl_shadow": 0,
     "overlay_on_base_max_diff_opaque": 0,
-    "background_alpha_zero_px": 1395098,
-    "halo_L": 2.98
+    "background_alpha_zero_px": 1394711,
+    "halo_L": 2.82
   },
   "timings_s": {
-    "load": 0.08,
-    "prep": 0.99,
-    "generate": 0.74,
-    "rank": 25.0,
-    "matte_composite": 1.12,
-    "qa": 1.62,
-    "total": 29.56
+    "load": 0.12,
+    "prep": 1.46,
+    "generate": 1.11,
+    "rank": 28.36,
+    "matte_composite": 1.07,
+    "qa": 1.55,
+    "total": 33.66
   },
   "timings_s_colab_t4": {
     "load": 0.09,
