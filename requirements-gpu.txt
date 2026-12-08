@@ -1,0 +1,9 @@
+# GPU generation + semantic parser (Colab/Kaggle T4 or any CUDA GPU). torch/torchvision are taken
+# from the host image (Colab ships CUDA builds); install them yourself elsewhere.
+diffusers==0.31.0
+transformers>=4.44,<5
+accelerate>=0.31
+huggingface_hub>=0.26
+safetensors
+peft
+gradio>=4.44

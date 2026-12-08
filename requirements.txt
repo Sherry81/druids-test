@@ -1,0 +1,10 @@
+# Core (CPU) — validation, mannequin masks, matting, compositing, QA, previews, CLI/UI.
+numpy>=1.26,<2.3
+pillow>=10.3
+opencv-python-headless>=4.9
+scipy>=1.11
+scikit-image>=0.22
+pymatting>=1.1.12
+typer>=0.12
+rich>=13
+pytest>=8

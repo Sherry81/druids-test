@@ -1,0 +1,86 @@
+{
+  "id": "men_mannequin",
+  "cache_version": 3,
+  "sha256": "e112a4b2f76f2a2f2e51b804d5854bb750e098d8895c5a19c24db2f010ec08b2",
+  "size": [
+    1122,
+    1402
+  ],
+  "background_rgb": [
+    242.0,
+    233.0,
+    227.0
+  ],
+  "hem": {
+    "hem_y_center": 642.4806003712165,
+    "hem_x_range": [
+      455,
+      660
+    ]
+  },
+  "landmarks": {
+    "center_x": 559.0,
+    "head_top_y": 30,
+    "feet_bottom_y": 1330,
+    "neck_y": 206,
+    "neck_front_y": 237,
+    "shoulder_y": 275,
+    "shoulder_l": [
+      389,
+      275
+    ],
+    "shoulder_r": [
+      728,
+      275
+    ],
+    "armpit_y": 405,
+    "torso_lr_at_armpit": [
+      438,
+      678
+    ],
+    "base_sleeve_end_l": [
+      385,
+      400
+    ],
+    "base_sleeve_end_r": [
+      733,
+      401
+    ],
+    "base_sleeve_opening": 76,
+    "wrist_l": [
+      314,
+      651
+    ],
+    "wrist_r": [
+      796,
+      654
+    ],
+    "wrist_width": 34,
+    "hand_end_y": 790,
+    "base_top_hem_y": 636,
+    "waist_y": 636,
+    "waist_lr": [
+      436,
+      680
+    ],
+    "crotch_y": 710,
+    "base_bottom_hem_y": 835,
+    "knee_y": 938,
+    "ankle_l": [
+      465,
+      1190
+    ],
+    "ankle_r": [
+      645,
+      1183
+    ],
+    "ankle_y": 1186
+  },
+  "mask_area": {
+    "body": 295734,
+    "background": 1277310,
+    "base_top": 112497,
+    "base_bottom": 47351,
+    "skin": 135886
+  }
+}
