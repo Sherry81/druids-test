@@ -15,16 +15,19 @@ def sh(cmd):
 '''
 
 cells = [
-    ("md", "# Virtual Try-On — Colab runner\nRuntime → Change runtime type → **T4 GPU**. Then **Runtime → Run all**.\n\n"
+    ("md", "# Virtual Try-On — Colab / Kaggle runner\n**Colab:** Runtime → Change runtime type → **T4 GPU**. "
+           "**Kaggle:** Settings → Accelerator **GPU T4 x2**, Internet **On**. Then run the cells.\n\n"
            "Generates the three required examples, shows the contact sheets, optionally launches the upload UI, "
            "and zips `outputs/` (including raw candidates, so post-processing can be replayed on a CPU machine).\n\n"
            "Any failure stops the run with a red cell — copy the last lines of its output."),
     ("code", HELPER + "\nsh('nvidia-smi --query-gpu=name,memory.total --format=csv')"),
     ("code", "REPO_URL = 'https://github.com/Sherry81/druids-test.git'\n"
              "BRANCH = 'main'\n"
-             "if not os.path.exists('/content/vton'):\n"
-             "    sh(f'git clone -b {BRANCH} {REPO_URL} /content/vton')\n"
-             "os.chdir('/content/vton')\n"
+             "# works on Google Colab and on Kaggle\n"
+             "ROOT = '/kaggle/working/vton' if os.path.exists('/kaggle') else '/content/vton'\n"
+             "if not os.path.exists(ROOT):\n"
+             "    sh(f'git clone -b {BRANCH} {REPO_URL} {ROOT}')\n"
+             "os.chdir(ROOT)\n"
              "sh(f'git fetch -q origin {BRANCH} && git reset -q --hard origin/{BRANCH} && git log --oneline -1')"),
     ("code", "sh('bash scripts/setup_gpu.sh')"),
     ("md", "## Required examples (short-sleeve top, zippered midlayer, shorts)\nFirst run downloads ~5 GB of weights."),
@@ -45,7 +48,10 @@ cells = [
              "assert n > 0, 'No outputs were produced - check the cells above'\n"
              "print(n, 'garments produced')\n"
              "sh('zip -qr outputs.zip outputs && ls -lh outputs.zip')\n"
-             "from google.colab import files\nfiles.download('outputs.zip')"),
+             "try:\n"
+             "    from google.colab import files; files.download('outputs.zip')\n"
+             "except ImportError:\n"
+             "    print('Not on Colab: download outputs.zip from the Output / file panel')"),
 ]
 
 nb = {
