@@ -27,6 +27,9 @@ class FitPlan:
     must_cover: np.ndarray  # bool HxW: base garment pixels the new garment is expected to hide
     crop: tuple[int, int, int, int]  # x0, y0, x1, y1 in canvas coords, aspect GEN_W:GEN_H
     params: dict = field(default_factory=dict)
+    # where the base garment may legitimately show through the new one (necklines, plackets):
+    # never auto-filled by the coverage step
+    opening_zone: np.ndarray | None = None
 
 
 def _disk(r: int) -> np.ndarray:
@@ -130,8 +133,19 @@ def _plan_upper(m: Mannequin, cat: Category, shape: dict, ov: dict) -> FitPlan:
     if sleeve == "long":
         wrist_y = int((lm["wrist_l"][1] + lm["wrist_r"][1]) / 2)
         cuff_y = wrist_y + int(ov.get("cuff_extra", 6))
-        arm_cover = arms & _rows(H, 0, cuff_y)
-        arm_cover = _dilate(arm_cover, 10 if loose else 6)
+        # A mask that hugs the arm outline makes the model read the region as "arm" and paint bare
+        # forearms (observed: all 4 seeds rendered a long-sleeve fleece with short sleeves). Use the
+        # convex hull of each arm, generously widened, so a sleeve silhouette is the natural fill.
+        arm_cover = np.zeros_like(arms)
+        for side in (np.arange(W)[None, :] < lm["center_x"], np.arange(W)[None, :] >= lm["center_x"]):
+            part = arms & side & _rows(H, 0, cuff_y)
+            pts = np.column_stack(np.nonzero(part)[::-1]).astype(np.int32)
+            if len(pts) > 10:
+                hull = cv2.convexHull(pts)
+                tmp = np.zeros(arms.shape, np.uint8)
+                cv2.fillConvexPoly(tmp, hull, 1)
+                arm_cover |= tmp > 0
+        arm_cover = _dilate(arm_cover, int(ov.get("sleeve_pad", 16 if loose else 10)))
         arm_cover &= _rows(H, 0, cuff_y + 4)
         sleeve_end_y = cuff_y
     else:
@@ -172,10 +186,16 @@ def _plan_upper(m: Mannequin, cat: Category, shape: dict, ov: dict) -> FitPlan:
     agn = cv2.morphologyEx(agn.astype(np.uint8), cv2.MORPH_CLOSE, _disk(7)) > 0
     agn &= ~protect
 
+    # front neckline / placket opening (where the base tee may legitimately show): the area just
+    # around the base tee's front neck, not the shoulders beside the collar
+    opening = np.zeros_like(body)
+    opening[lm["neck_front_y"] - 14: lm["neck_front_y"] + 90, int(nl) + 4: int(nr) - 3] = True
+
     return FitPlan(
         cat.name, "upper", agn, protect, tee.copy(), (0, 0, W, H),
         {"sleeve": sleeve, "ease": ease, "hem_y": hem_y, "hem_est": round(float(hem_est), 1),
          "sleeve_end_y": sleeve_end_y, "collar_h": collar_h, "side_margin": side_margin},
+        opening_zone=opening,
     )
 
 

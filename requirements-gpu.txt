@@ -3,7 +3,7 @@
 diffusers==0.31.0
 transformers>=4.44,<5
 accelerate>=0.31
-huggingface_hub>=0.26
+huggingface_hub>=0.34,<1.0
 safetensors
 peft
-gradio>=4.44
+gradio>=4.44,<6

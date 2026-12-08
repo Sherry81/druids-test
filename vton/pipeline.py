@@ -80,8 +80,25 @@ def _plan_to_gen(plan: FitPlan, crop) -> FitPlan:
     """The same fit plan expressed in the render's own (higher-resolution) crop coordinates."""
     from dataclasses import replace
 
+    oz = None if plan.opening_zone is None else _mask_to_gen(plan.opening_zone, crop)
     return replace(plan, agnostic=_mask_to_gen(plan.agnostic, crop), protect=_mask_to_gen(plan.protect, crop),
-                   must_cover=_mask_to_gen(plan.must_cover, crop), crop=(0, 0, GEN_W, GEN_H))
+                   must_cover=_mask_to_gen(plan.must_cover, crop), crop=(0, 0, GEN_W, GEN_H), opening_zone=oz)
+
+
+def _parse_full_to_gen(full: np.ndarray, region: str, crop) -> np.ndarray | None:
+    """Run the clothes parser on the full-body canvas (it needs body context), map into render space."""
+    import cv2
+
+    from . import parsing
+
+    if not parsing.available():
+        return None
+    try:
+        p = parsing.garment_probability(full, region)
+    except Exception:
+        return None
+    x0, y0, x1, y1 = crop
+    return cv2.resize(p[y0:y1, x0:x1], (GEN_W, GEN_H), interpolation=cv2.INTER_LINEAR)
 
 
 def _gen_to_canvas(alpha_g: np.ndarray, fg_g: np.ndarray, crop, canvas_hw) -> tuple[np.ndarray, np.ndarray]:
@@ -188,13 +205,17 @@ def run(cfg: RunConfig, log=print) -> dict:
     parser_used = False
     for i, c in enumerate(cands):
         g = np.asarray(c.convert("RGB"))
-        p, pinfo = matting.garment_probability(g, base_g, plan_g, prod.rgb, prod.mask, masks_g, cfg.use_parser)
+        full_i = _paste_back(base, c, plan.crop, plan.agnostic)
+        p_full = _parse_full_to_gen(full_i, plan.region, plan.crop) if cfg.use_parser else None
+        p, pinfo = matting.garment_probability(g, base_g, plan_g, prod.rgb, prod.mask, masks_g, cfg.use_parser,
+                                               p_parse_full=p_full)
         parser_used = parser_used or pinfo.get("parser", False)
         hard = matting.segment(g, p, plan_g)
-        m = qa.candidate_metrics(g, hard.astype(np.float32), plan_g, base_g, masks_g, prod.lab_stats["median"])
+        g_fill, hard, finfo = matting.cover_base(g, hard, plan_g)
+        m = qa.candidate_metrics(g_fill, hard.astype(np.float32), plan_g, base_g, masks_g, prod.lab_stats["median"])
         s = qa.candidate_score(m)
-        scored.append((s, i, g, p, hard, m))
-        log(f"[rank] cand {i}: score={s:.2f} {m}")
+        scored.append((s, i, g_fill, p, hard, {**m, "fill": finfo, "colour_sep": pinfo.get("colour_separability")}))
+        log(f"[rank] cand {i}: score={s:.2f} {m} fill={finfo}")
     scored.sort(key=lambda r: r[0])
     s, best_i, g, p, hard, m_hard = scored[0]
     full = _paste_back(base, cands[best_i], plan.crop, plan.agnostic)

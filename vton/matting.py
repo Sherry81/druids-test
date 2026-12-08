@@ -68,7 +68,11 @@ def _fill_small_holes(m: np.ndarray, max_area: int) -> np.ndarray:
 
 
 def garment_probability(gen: np.ndarray, base: np.ndarray, plan: FitPlan, product_rgb: np.ndarray,
-                        product_mask: np.ndarray, base_masks: dict, use_parser: bool = True) -> tuple[np.ndarray, dict]:
+                        product_mask: np.ndarray, base_masks: dict, use_parser: bool = True,
+                        p_parse_full: np.ndarray | None = None) -> tuple[np.ndarray, dict]:
+    """`p_parse_full` (optional): parser output computed by the caller on a full-body view and mapped
+    into `gen` coordinates. The parser needs body context: on a legs-only crop it confuses light
+    garments with plaster, on the full figure it is confident."""
     H, W = gen.shape[:2]
     region = cv2.dilate(plan.agnostic.astype(np.uint8), _disk(4)) > 0
     ys, xs = _bbox(region, 30, gen.shape)
@@ -91,21 +95,34 @@ def garment_probability(gen: np.ndarray, base: np.ndarray, plan: FitPlan, produc
 
     info = {"parser": False}
     p_parse = None
-    if use_parser and parsing.available():
+    if p_parse_full is not None:
+        p_parse = p_parse_full[ys, xs]
+        info["parser"] = True
+    elif use_parser and parsing.available():
         try:
             p_parse = parsing.garment_probability(g, plan.region)
             info["parser"] = True
         except Exception as e:  # network/model failure -> degrade gracefully, flagged upstream
             info["parser_error"] = str(e)[:200]
 
+    # How distinguishable is the product colour from plaster/background? (e.g. stone chino vs
+    # plaster thigh is ~5 dE: colour must then carry almost no weight.)
+    sep = float(min(np.linalg.norm((cf - cb) * np.array([0.5, 1, 1])) for cf in c_fg for cb in c_bg))
+    info["colour_separability"] = round(sep, 2)
     if p_parse is not None:
-        p = 0.5 * p_parse + 0.35 * p_col + 0.15 * cover
+        w_col = float(np.clip((sep - 5) / 40, 0.05, 0.3))
+        p = (0.9 - w_col) * p_parse + w_col * p_col + 0.1 * cover
+        not_garment = p_parse < 0.3
     else:
+        w_col = 0.75
         p = 0.75 * p_col + 0.25 * cover
+        not_garment = p_col < 0.5
+    info["colour_weight"] = round(w_col, 3)
     # base garment area that visibly changed is almost certainly new garment
-    p = np.where(cover & (diff > 30) & (p_col > 0.35), np.maximum(p, 0.9), p)
-    # unchanged mannequin/background pixels are not garment
-    p = np.where(~cover & (diff < 5), np.minimum(p, 0.1), p)
+    p = np.where(cover & (diff > 30) & ~not_garment, np.maximum(p, 0.9), p)
+    # unchanged mannequin/background pixels are not garment -- only when the semantic/colour cue
+    # agrees (a garment the colour of plaster also leaves the pixel nearly "unchanged")
+    p = np.where(~cover & (diff < 5) & not_garment, np.minimum(p, 0.1), p)
     p[~R] = 0.0
     full = np.zeros((H, W), np.float32)
     full[ys, xs] = p
@@ -122,8 +139,10 @@ def segment(gen: np.ndarray, p: np.ndarray, plan: FitPlan) -> np.ndarray:
     gc = np.full(pp.shape, cv2.GC_BGD, np.uint8)
     gc[pp > 0.15] = cv2.GC_PR_BGD
     gc[pp > 0.5] = cv2.GC_PR_FGD
-    sure = cv2.erode((pp > 0.85).astype(np.uint8), _disk(2)) > 0
+    sure = cv2.erode((pp > 0.8).astype(np.uint8), _disk(3)) > 0
     gc[sure] = cv2.GC_FGD
+    sure_bg = cv2.erode((pp < 0.08).astype(np.uint8), _disk(3)) > 0
+    gc[sure_bg] = cv2.GC_BGD
     if (gc == cv2.GC_FGD).sum() > 50 and ((gc == cv2.GC_BGD) | (gc == cv2.GC_PR_BGD)).sum() > 50:
         bgd, fgd = np.zeros((1, 65)), np.zeros((1, 65))
         try:
@@ -139,6 +158,68 @@ def segment(gen: np.ndarray, p: np.ndarray, plan: FitPlan) -> np.ndarray:
     full[ys, xs] = m
     full &= ~plan.protect
     return full
+
+
+def cover_base(gen: np.ndarray, hard: np.ndarray, plan: FitPlan, max_dist: int = 26) -> tuple[np.ndarray, np.ndarray, dict]:
+    """Close thin gaps where the render's silhouette is slightly narrower than the base garment.
+
+    The mannequin output is base + garment layer, so any base-garment pixel the new garment does not
+    cover would show through (e.g. a sliver of grey tee on the shoulder). Slivers within `max_dist`
+    px of the garment edge are filled with the garment's own texture, mirrored across the nearest
+    edge, and added to the garment. Openings (necklines, plackets) are never filled; wider gaps are
+    left for QA to flag.
+    """
+    from scipy.ndimage import distance_transform_edt
+
+    exposed = plan.must_cover & ~hard
+    if plan.opening_zone is not None:
+        exposed &= ~plan.opening_zone
+    if exposed.sum() == 0 or hard.sum() == 0:
+        return gen, hard, {"filled_px": 0}
+    dist = cv2.distanceTransform((~hard).astype(np.uint8), cv2.DIST_L2, 5)
+    fill = exposed & (dist <= max_dist)
+    # only slivers attached to the garment edge
+    n, lab = cv2.connectedComponents(fill.astype(np.uint8), connectivity=8)
+    edge_ring = cv2.dilate(hard.astype(np.uint8), _disk(2)) > 0
+    keep = np.zeros_like(fill)
+    for k in range(1, n):
+        comp = lab == k
+        if (comp & edge_ring).any():
+            keep |= comp
+    fill = keep
+    if fill.sum() == 0:
+        return gen, hard, {"filled_px": 0}
+
+    # Source = garment interior, away from the render's own anti-aliased edge (which is blended with
+    # the light background and would otherwise remain as a light line inside the garment).
+    src = cv2.erode(hard.astype(np.uint8), _disk(5)) > 0
+    if src.sum() < 100:
+        src = hard
+    region = fill | (hard & ~src & (cv2.dilate(fill.astype(np.uint8), _disk(6)) > 0))
+
+    f = gen.astype(np.float32)
+    # low frequency: normalized convolution of garment-only pixels (smooth colour/shading extrapolation,
+    # no background contamination, no copied seams)
+    s = src.astype(np.float32)
+    sig = max(6.0, max_dist / 2.0)
+    num = cv2.GaussianBlur(f * s[..., None], (0, 0), sig)
+    den = cv2.GaussianBlur(s, (0, 0), sig)[..., None]
+    low = num / np.maximum(den, 1e-4)
+    # high frequency (fabric texture only) borrowed from mirrored interior positions
+    hp = f - cv2.GaussianBlur(f, (0, 0), 1.5)
+    _, (iy, ix) = distance_transform_edt(~src, return_indices=True)
+    fy, fx = np.nonzero(region)
+    qy, qx = iy[fy, fx], ix[fy, fx]
+    ry = np.clip(2 * qy - fy, 0, gen.shape[0] - 1)
+    rx = np.clip(2 * qx - fx, 0, gen.shape[1] - 1)
+    ok = src[ry, rx]
+    sy, sx = np.where(ok, ry, qy), np.where(ok, rx, qx)
+    out = gen.copy()
+    out[fy, fx] = np.clip(low[fy, fx] + hp[sy, sx], 0, 255).astype(np.uint8)
+    new_hard = hard | fill
+    new_hard = cv2.morphologyEx(new_hard.astype(np.uint8), cv2.MORPH_CLOSE, _disk(2)) > 0
+    new_hard &= ~plan.protect
+    return out, new_hard, {"filled_px": int(fill.sum()), "left_exposed_px": int((exposed & ~fill).sum())}
 
 
 def matte(gen: np.ndarray, hard: np.ndarray, plan: FitPlan, band: int = 3) -> tuple[np.ndarray, np.ndarray, dict]:
