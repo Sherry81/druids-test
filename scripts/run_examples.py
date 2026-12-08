@@ -56,6 +56,12 @@ def main():
         print("| " + " | ".join("" if v is None else (f"{v:.3f}" if isinstance(v, float) else str(v)) for v in r) + " |")
     Path(a.out).mkdir(exist_ok=True)
     (Path(a.out) / "summary.json").write_text(json.dumps(rows, indent=2))
+    errors = [r for r in rows if r[1] == "error"]
+    if errors:
+        print(f"\n{len(errors)} run(s) FAILED:", file=sys.stderr)
+        for r in errors:
+            print(f"  {r[0]}: {r[-1]}", file=sys.stderr)
+        sys.exit(1)
 
 
 if __name__ == "__main__":
