@@ -7,6 +7,8 @@ This workflow turns a flat-lay apparel photo into two pixel-aligned PNGs at the 
 | `<product-color>_mannequin.png` | The garment worn on the selected mannequin. Pose, proportions and framing are untouched. |
 | `<product-color>_transparent.png` | The same rendered garment on a true alpha canvas. Every fully opaque pixel is bit-identical to the mannequin PNG. |
 
+**Completed examples are in [examples/](examples/)**: a short-sleeve polo, a zippered half-zip, shorts, and bonus cargo trousers. Each has the product photo, mannequin reference, both PNGs, an overlay on the original base, light/dark/checker previews, 200% edge crops and a QA report. [WRITEUP.md](WRITEUP.md) explains the approach, the difficult case, the models, timing and cost.
+
 Only free and open models are used, so there are no API costs. Generation needs a CUDA GPU; a free Colab or Kaggle T4 is enough. Everything else (validation, fit planning, matting, compositing, QA, previews) runs on CPU.
 
 ## How it works

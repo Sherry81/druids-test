@@ -20,6 +20,26 @@ from .colorutil import to_lab
 from .masks import FitPlan
 
 
+OFF_PALETTE_DE = 15.0  # weighted Lab distance beyond which a colour is not in the product's palette
+
+
+def product_palette(product_rgb: np.ndarray, product_mask: np.ndarray, min_share: float = 0.05) -> np.ndarray:
+    """Dominant product colours. Minor clusters (zip/button highlights) are excluded: a light-grey
+    zip highlight must not make an invented light-grey undershirt count as 'in palette'."""
+    px = to_lab(product_rgb[cv2.erode(product_mask.astype(np.uint8), _disk(3)) > 0][None])[0]
+    c, w = _kmeans_lab(px, 6, return_weights=True)
+    return c[w >= min_share] if (w >= min_share).any() else c
+
+
+def off_palette_fraction(rgb: np.ndarray, sel: np.ndarray, palette: np.ndarray) -> float:
+    """Share of `sel` pixels whose colour is far from every product colour cluster (luminance
+    down-weighted, so shading of the right colour does not count)."""
+    if sel.sum() == 0:
+        return 0.0
+    lab = to_lab(rgb[sel][None])[0].astype(np.float32)
+    return float((_min_dist(lab, palette) > OFF_PALETTE_DE).mean())
+
+
 def _disk(r):
     r = max(1, int(r))
     return cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))
@@ -32,13 +52,16 @@ def _bbox(m: np.ndarray, pad: int, shape) -> tuple[slice, slice]:
             slice(max(0, xs.min() - pad), min(W, xs.max() + pad + 1)))
 
 
-def _kmeans_lab(lab_px: np.ndarray, k: int) -> np.ndarray:
+def _kmeans_lab(lab_px: np.ndarray, k: int, return_weights: bool = False):
     if len(lab_px) > 30000:
         lab_px = lab_px[np.random.default_rng(0).choice(len(lab_px), 30000, replace=False)]
     k = min(k, max(1, len(lab_px) // 50))
     crit = (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 30, 0.5)
     cv2.setRNGSeed(0)
-    _, _, centers = cv2.kmeans(lab_px.astype(np.float32), k, None, crit, 3, cv2.KMEANS_PP_CENTERS)
+    _, labels, centers = cv2.kmeans(lab_px.astype(np.float32), k, None, crit, 3, cv2.KMEANS_PP_CENTERS)
+    if return_weights:
+        w = np.bincount(labels.ravel(), minlength=len(centers)) / max(1, len(labels))
+        return centers, w
     return centers
 
 
@@ -82,7 +105,10 @@ def garment_probability(gen: np.ndarray, base: np.ndarray, plan: FitPlan, produc
 
     # colour model
     prod_px = to_lab(product_rgb[cv2.erode(product_mask.astype(np.uint8), _disk(3)) > 0][None])[0]
-    c_fg = _kmeans_lab(prod_px, 6)
+    c_fg, w_fg = _kmeans_lab(prod_px, 6, return_weights=True)
+    c_fg_main = c_fg[w_fg >= 0.05]  # dominant fabric colours (excludes zips, buttons, logos)
+    if len(c_fg_main) == 0:
+        c_fg_main = c_fg
     near = cv2.dilate(R.astype(np.uint8), _disk(25)) > 0
     nong = near & (base_masks["skin"][ys, xs] | base_masks["background"][ys, xs])
     c_bg = _kmeans_lab(to_lab(b[nong][None])[0], 6)
@@ -107,7 +133,7 @@ def garment_probability(gen: np.ndarray, base: np.ndarray, plan: FitPlan, produc
 
     # How distinguishable is the product colour from plaster/background? (e.g. stone chino vs
     # plaster thigh is ~5 dE: colour must then carry almost no weight.)
-    sep = float(min(np.linalg.norm((cf - cb) * np.array([0.5, 1, 1])) for cf in c_fg for cb in c_bg))
+    sep = float(min(np.linalg.norm((cf - cb) * np.array([0.5, 1, 1])) for cf in c_fg_main for cb in c_bg))
     info["colour_separability"] = round(sep, 2)
     if p_parse is not None:
         w_col = float(np.clip((sep - 5) / 40, 0.05, 0.3))
@@ -123,6 +149,30 @@ def garment_probability(gen: np.ndarray, base: np.ndarray, plan: FitPlan, produc
     # unchanged mannequin/background pixels are not garment -- only when the semantic/colour cue
     # agrees (a garment the colour of plaster also leaves the pixel nearly "unchanged")
     p = np.where(~cover & (diff < 5) & not_garment, np.minimum(p, 0.1), p)
+    # Residue suppression (neck inside collars, cuffs): when the product colour is clearly distinct
+    # from everything on the mannequin, a pixel far closer to plaster / base garment / background
+    # than to the product is not garment, whatever the parser's blurry boundary says.
+    mann = near & (base_masks["skin"][ys, xs] | base_masks["background"][ys, xs]
+                   | base_masks.get("base_top", np.zeros_like(R))[ys, xs]
+                   | base_masks.get("base_bottom", np.zeros_like(R))[ys, xs])
+    c_m = _kmeans_lab(to_lab(b[mann][None])[0], 8)
+    # Per mannequin colour: usable for the residue test only if clearly distinct from every dominant
+    # product colour (navy polo vs grey base tee: not usable; navy vs plaster/background: usable).
+    wv = np.array([0.5, 1, 1])
+    sep_each = np.array([min(np.linalg.norm((cf - cm) * wv) for cf in c_fg_main) for cm in c_m])
+    c_m_sep = c_m[sep_each > 15]
+    info["residue_reference_clusters"] = int(len(c_m_sep))
+    if len(c_m_sep):
+        dm = _min_dist(lab_g, c_m_sep)
+        residue = dg > dm + 8
+        p = np.where(residue, np.minimum(p, 0.1), p)
+        info["residue_suppressed_px"] = int((residue & R).sum())
+    # Inside a neckline/placket opening, anything not in the product's palette (e.g. an undershirt
+    # the model invented) is not part of this garment.
+    if plan.opening_zone is not None:
+        oz = plan.opening_zone[ys, xs]
+        d_main = _min_dist(lab_g, c_fg_main)
+        p = np.where(oz & (d_main > OFF_PALETTE_DE), np.minimum(p, 0.1), p)
     p[~R] = 0.0
     full = np.zeros((H, W), np.float32)
     full[ys, xs] = p
@@ -151,7 +201,9 @@ def segment(gen: np.ndarray, p: np.ndarray, plan: FitPlan) -> np.ndarray:
         except cv2.error:
             pass
     m = (gc == cv2.GC_FGD) | (gc == cv2.GC_PR_FGD)
-    m = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, _disk(1)) > 0
+    # trim thin protrusions (cast-shadow tails under cuffs/hems); radius 2 at render scale is ~1.3
+    # canvas px, below the width of real details such as drawcords or zip pulls
+    m = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, _disk(2)) > 0
     m = _remove_small(m, 0.01)
     m = _fill_small_holes(m, 120)  # pin-holes only; real openings are far larger
     full = np.zeros(p.shape, bool)
@@ -222,8 +274,13 @@ def cover_base(gen: np.ndarray, hard: np.ndarray, plan: FitPlan, max_dist: int =
     return out, new_hard, {"filled_px": int(fill.sum()), "left_exposed_px": int((exposed & ~fill).sum())}
 
 
-def matte(gen: np.ndarray, hard: np.ndarray, plan: FitPlan, band: int = 3) -> tuple[np.ndarray, np.ndarray, dict]:
+def matte(gen: np.ndarray, hard: np.ndarray, plan: FitPlan, band: int = 3,
+          prob: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray, dict]:
     """Closed-form matting on a thin trimap band around `hard`, then foreground colour estimation.
+
+    `prob` (garment probability): pixels outside `hard` that are confidently not garment are fixed
+    as background. Otherwise a narrow gap (e.g. the 6px wedge between sleeve and torso) lies wholly
+    inside the unknown band and closed-form matting fills it in with alpha ~1.
 
     Returns alpha (float32 0..1) and foreground RGB (float32 0..255), both full canvas.
     """
@@ -234,6 +291,10 @@ def matte(gen: np.ndarray, hard: np.ndarray, plan: FitPlan, band: int = 3) -> tu
     h = hard[ys, xs].astype(np.uint8)
     fg = cv2.erode(h, _disk(band)) > 0
     bg = cv2.dilate(h, _disk(band)) == 0
+    if prob is not None:
+        # keep a 2px transition ring outside the edge free, so blended edge pixels still get soft alpha
+        ring = cv2.dilate(h, _disk(2)) > 0
+        bg |= ~ring & (prob[ys, xs] < 0.15)
     tri = np.full(h.shape, 0.5, np.float64)
     tri[fg] = 1.0
     tri[bg] = 0.0

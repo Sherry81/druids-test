@@ -1,0 +1,235 @@
+{
+  "status": "pass",
+  "flags": [],
+  "name": "men-half-zip-midlayer-burgundy-fleece",
+  "version": "0.1.0",
+  "inputs": {
+    "product": "Mens_Virtual_Try_On_Assets/products/02_men_half_zip_midlayer/burgundy_fleece.png",
+    "details": [],
+    "mannequin": "men_mannequin",
+    "category": "midlayer",
+    "closure_instruction": null,
+    "product_metrics": {
+      "format": "PNG",
+      "mode": "RGB",
+      "size": [
+        627,
+        627
+      ],
+      "laplacian_var": 394.41
+    },
+    "product_segmentation": {
+      "bg_rgb": [
+        232.0,
+        232.0,
+        232.0
+      ],
+      "bg_std": 0.61,
+      "edge_contrast": 302.0,
+      "coverage": 0.5846,
+      "edge_px": 4288
+    },
+    "product_shape": {
+      "height": 553,
+      "width": 517,
+      "aspect": 1.07,
+      "body_width": 341,
+      "length_to_body_width": 1.621,
+      "lower_to_span": 0.954,
+      "sleeve_guess": "long"
+    }
+  },
+  "outputs": {
+    "mannequin": "men-half-zip-midlayer-burgundy-fleece_mannequin.png",
+    "transparent": "men-half-zip-midlayer-burgundy-fleece_transparent.png"
+  },
+  "fit": {
+    "sleeve": "long",
+    "ease": 1.14,
+    "hem_y": 693,
+    "hem_est": 693.9,
+    "sleeve_end_y": 658,
+    "collar_h": 46,
+    "side_margin": 22,
+    "crop": [
+      243,
+      9,
+      868,
+      844
+    ]
+  },
+  "generation": {
+    "backend": {
+      "name": "catvton",
+      "rendered_on": "Colab T4",
+      "post_processed_with": "replay"
+    },
+    "seeds": [
+      42,
+      7,
+      123,
+      2024
+    ],
+    "steps": 50,
+    "guidance": 2.5,
+    "selected_candidate": 2,
+    "ranking": [
+      {
+        "candidate": 2,
+        "score": 7.32,
+        "delta_e": 3.83,
+        "off_palette": 0.0084,
+        "garment_lab_median": [
+          22.5,
+          28.83,
+          11.87
+        ],
+        "uncovered_base": 0.0059,
+        "residue": 0.0001,
+        "area_ratio": 0.79,
+        "clipped": 0.0,
+        "fragments": 0,
+        "fill": {
+          "filled_px": 4401,
+          "left_exposed_px": 0
+        },
+        "colour_sep": 26.57
+      },
+      {
+        "candidate": 0,
+        "score": 14.27,
+        "delta_e": 3.55,
+        "off_palette": 0.0108,
+        "garment_lab_median": [
+          22.78,
+          29.09,
+          9.46
+        ],
+        "uncovered_base": 0.0284,
+        "residue": 0.0001,
+        "area_ratio": 0.774,
+        "clipped": 0.0,
+        "fragments": 0,
+        "fill": {
+          "filled_px": 4305,
+          "left_exposed_px": 0
+        },
+        "colour_sep": 26.57
+      },
+      {
+        "candidate": 1,
+        "score": 18.74,
+        "delta_e": 2.15,
+        "off_palette": 0.0088,
+        "garment_lab_median": [
+          20.83,
+          26.25,
+          8.09
+        ],
+        "uncovered_base": 0.0493,
+        "residue": 0.0001,
+        "area_ratio": 0.746,
+        "clipped": 0.0,
+        "fragments": 0,
+        "fill": {
+          "filled_px": 3821,
+          "left_exposed_px": 0
+        },
+        "colour_sep": 26.57
+      },
+      {
+        "candidate": 3,
+        "score": 20.66,
+        "delta_e": 3.26,
+        "off_palette": 0.0131,
+        "garment_lab_median": [
+          22.26,
+          27.84,
+          10.34
+        ],
+        "uncovered_base": 0.049,
+        "residue": 0.0002,
+        "area_ratio": 0.751,
+        "clipped": 0.0,
+        "fragments": 0,
+        "fill": {
+          "filled_px": 4409,
+          "left_exposed_px": 0
+        },
+        "colour_sep": 26.57
+      }
+    ]
+  },
+  "extraction": {
+    "parser": true,
+    "band": 3,
+    "semi_px": 9983,
+    "color_correction": {
+      "applied": true,
+      "delta_lab": [
+        -3.33,
+        -1.1,
+        -2.45
+      ]
+    },
+    "composite": {
+      "opaque_px": 168392,
+      "semi_px": 9554,
+      "shadow_px": 14699
+    }
+  },
+  "metrics": {
+    "delta_e": 0.9,
+    "off_palette": 0.0034,
+    "garment_lab_median": [
+      18.97,
+      27.63,
+      9.33
+    ],
+    "uncovered_base": 0.0072,
+    "residue": 0.0,
+    "area_ratio": 0.79,
+    "clipped": 0.0,
+    "fragments": 0
+  },
+  "alignment": {
+    "canvas_size": [
+      1122,
+      1402
+    ],
+    "mannequin_size": [
+      1122,
+      1402
+    ],
+    "transparent_size": [
+      1122,
+      1402
+    ],
+    "sizes_match": true,
+    "transparent_mode": "RGBA",
+    "opaque_pixels": 168392,
+    "opaque_pixels_identical": true,
+    "overlay_on_base_max_diff_excl_shadow": 0,
+    "overlay_on_base_max_diff_opaque": 0,
+    "background_alpha_zero_px": 1395098,
+    "halo_L": 2.98
+  },
+  "timings_s": {
+    "load": 0.08,
+    "prep": 0.99,
+    "generate": 0.74,
+    "rank": 25.0,
+    "matte_composite": 1.12,
+    "qa": 1.62,
+    "total": 29.56
+  },
+  "timings_s_colab_t4": {
+    "load": 0.09,
+    "prep": 1.21,
+    "generate": 438.48,
+    "rank": 9.99,
+    "matte_composite": 1.74,
+    "qa": 3.07,
+    "total": 454.57
+  }
+}

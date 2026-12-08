@@ -203,6 +203,7 @@ def run(cfg: RunConfig, log=print) -> dict:
     masks_g = {k: _mask_to_gen(v, plan.crop) for k, v in man.masks.items()}
     scored = []
     parser_used = False
+    palette = matting.product_palette(prod.rgb, prod.mask)
     for i, c in enumerate(cands):
         g = np.asarray(c.convert("RGB"))
         full_i = _paste_back(base, c, plan.crop, plan.agnostic)
@@ -212,7 +213,8 @@ def run(cfg: RunConfig, log=print) -> dict:
         parser_used = parser_used or pinfo.get("parser", False)
         hard = matting.segment(g, p, plan_g)
         g_fill, hard, finfo = matting.cover_base(g, hard, plan_g)
-        m = qa.candidate_metrics(g_fill, hard.astype(np.float32), plan_g, base_g, masks_g, prod.lab_stats["median"])
+        m = qa.candidate_metrics(g_fill, hard.astype(np.float32), plan_g, base_g, masks_g, prod.lab_stats["median"],
+                                 palette)
         s = qa.candidate_score(m)
         scored.append((s, i, g_fill, p, hard, {**m, "fill": finfo, "colour_sep": pinfo.get("colour_separability")}))
         log(f"[rank] cand {i}: score={s:.2f} {m} fill={finfo}")
@@ -225,7 +227,7 @@ def run(cfg: RunConfig, log=print) -> dict:
 
     # 5. alpha matte (render space) -> canvas + colour + composite
     t = time.time()
-    alpha_g, fg_g, minfo = matting.matte(g, hard, plan_g)
+    alpha_g, fg_g, minfo = matting.matte(g, hard, plan_g, prob=p)
     alpha, fg = _gen_to_canvas(alpha_g, fg_g, plan.crop, base.shape[:2])
     import cv2
 
@@ -252,7 +254,7 @@ def run(cfg: RunConfig, log=print) -> dict:
     final = qa.final_checks(man.image, man_r, trans_r, shade)
     rgba = np.asarray(trans_r)
     m_final = qa.candidate_metrics(rgba[..., :3], rgba[..., 3].astype(np.float32) / 255, plan, base, man.masks,
-                                   prod.lab_stats["median"])
+                                   prod.lab_stats["median"], palette)
     flags += qa.review_flags(m_final, final)
     previews = write_previews(out / "preview", name, man.image, man_r, trans_r, prod_li.image, man.landmarks,
                               plan.region, plan.params)

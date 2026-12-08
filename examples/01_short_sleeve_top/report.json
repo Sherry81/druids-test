@@ -1,0 +1,235 @@
+{
+  "status": "pass",
+  "flags": [],
+  "name": "men-polo-midnight-pique",
+  "version": "0.1.0",
+  "inputs": {
+    "product": "Mens_Virtual_Try_On_Assets/products/01_men_polo/midnight_pique.png",
+    "details": [],
+    "mannequin": "men_mannequin",
+    "category": "polo",
+    "closure_instruction": null,
+    "product_metrics": {
+      "format": "PNG",
+      "mode": "RGB",
+      "size": [
+        627,
+        627
+      ],
+      "laplacian_var": 279.04
+    },
+    "product_segmentation": {
+      "bg_rgb": [
+        232.0,
+        232.0,
+        232.0
+      ],
+      "bg_std": 0.6,
+      "edge_contrast": 329.1,
+      "coverage": 0.4932,
+      "edge_px": 4555
+    },
+    "product_shape": {
+      "height": 556,
+      "width": 519,
+      "aspect": 1.071,
+      "body_width": 338,
+      "length_to_body_width": 1.643,
+      "lower_to_span": 0.652,
+      "sleeve_guess": "short"
+    }
+  },
+  "outputs": {
+    "mannequin": "men-polo-midnight-pique_mannequin.png",
+    "transparent": "men-polo-midnight-pique_transparent.png"
+  },
+  "fit": {
+    "sleeve": "short",
+    "ease": 1.06,
+    "hem_y": 665,
+    "hem_est": 665.8,
+    "sleeve_end_y": 422,
+    "collar_h": 30,
+    "side_margin": 13,
+    "crop": [
+      314,
+      96,
+      801,
+      745
+    ]
+  },
+  "generation": {
+    "backend": {
+      "name": "catvton",
+      "rendered_on": "Colab T4",
+      "post_processed_with": "replay"
+    },
+    "seeds": [
+      42,
+      7,
+      123,
+      2024
+    ],
+    "steps": 50,
+    "guidance": 2.5,
+    "selected_candidate": 0,
+    "ranking": [
+      {
+        "candidate": 0,
+        "score": 10.52,
+        "delta_e": 7.23,
+        "off_palette": 0.0028,
+        "garment_lab_median": [
+          23.17,
+          3.98,
+          -11.19
+        ],
+        "uncovered_base": 0.0087,
+        "residue": 0.0003,
+        "area_ratio": 0.856,
+        "clipped": 0.0,
+        "fragments": 0,
+        "fill": {
+          "filled_px": 11067,
+          "left_exposed_px": 0
+        },
+        "colour_sep": 17.79
+      },
+      {
+        "candidate": 3,
+        "score": 46.16,
+        "delta_e": 19.31,
+        "off_palette": 0.1242,
+        "garment_lab_median": [
+          38.36,
+          3.21,
+          -7.26
+        ],
+        "uncovered_base": 0.0063,
+        "residue": 0.0003,
+        "area_ratio": 0.869,
+        "clipped": 0.0,
+        "fragments": 0,
+        "fill": {
+          "filled_px": 8056,
+          "left_exposed_px": 0
+        },
+        "colour_sep": 17.79
+      },
+      {
+        "candidate": 1,
+        "score": 202.3,
+        "delta_e": 32.9,
+        "off_palette": 0.7637,
+        "garment_lab_median": [
+          52.22,
+          2.88,
+          -0.95
+        ],
+        "uncovered_base": 0.055,
+        "residue": 0.0004,
+        "area_ratio": 0.832,
+        "clipped": 0.0,
+        "fragments": 0,
+        "fill": {
+          "filled_px": 10445,
+          "left_exposed_px": 0
+        },
+        "colour_sep": 17.79
+      },
+      {
+        "candidate": 2,
+        "score": 244.35,
+        "delta_e": 44.13,
+        "off_palette": 0.9474,
+        "garment_lab_median": [
+          62.09,
+          3.15,
+          4.09
+        ],
+        "uncovered_base": 0.0354,
+        "residue": 0.0003,
+        "area_ratio": 0.85,
+        "clipped": 0.0,
+        "fragments": 0,
+        "fill": {
+          "filled_px": 6620,
+          "left_exposed_px": 0
+        },
+        "colour_sep": 17.79
+      }
+    ]
+  },
+  "extraction": {
+    "parser": true,
+    "band": 3,
+    "semi_px": 6159,
+    "color_correction": {
+      "applied": true,
+      "delta_lab": [
+        -7.68,
+        -0.01,
+        -1.9
+      ]
+    },
+    "composite": {
+      "opaque_px": 117996,
+      "semi_px": 4291,
+      "shadow_px": 5094
+    }
+  },
+  "metrics": {
+    "delta_e": 1.8,
+    "off_palette": 0.0,
+    "garment_lab_median": [
+      15.45,
+      3.77,
+      -12.89
+    ],
+    "uncovered_base": 0.0096,
+    "residue": 0.0,
+    "area_ratio": 0.856,
+    "clipped": 0.0,
+    "fragments": 0
+  },
+  "alignment": {
+    "canvas_size": [
+      1122,
+      1402
+    ],
+    "mannequin_size": [
+      1122,
+      1402
+    ],
+    "transparent_size": [
+      1122,
+      1402
+    ],
+    "sizes_match": true,
+    "transparent_mode": "RGBA",
+    "opaque_pixels": 117996,
+    "opaque_pixels_identical": true,
+    "overlay_on_base_max_diff_excl_shadow": 1,
+    "overlay_on_base_max_diff_opaque": 0,
+    "background_alpha_zero_px": 1450757,
+    "halo_L": 2.58
+  },
+  "timings_s": {
+    "load": 0.08,
+    "prep": 0.84,
+    "generate": 0.68,
+    "rank": 26.14,
+    "matte_composite": 1.08,
+    "qa": 1.48,
+    "total": 30.3
+  },
+  "timings_s_colab_t4": {
+    "load": 0.12,
+    "prep": 2.11,
+    "generate": 483.07,
+    "rank": 12.6,
+    "matte_composite": 2.72,
+    "qa": 2.94,
+    "total": 503.55
+  }
+}

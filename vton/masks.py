@@ -189,7 +189,7 @@ def _plan_upper(m: Mannequin, cat: Category, shape: dict, ov: dict) -> FitPlan:
     # front neckline / placket opening (where the base tee may legitimately show): the area just
     # around the base tee's front neck, not the shoulders beside the collar
     opening = np.zeros_like(body)
-    opening[lm["neck_front_y"] - 14: lm["neck_front_y"] + 90, int(nl) + 4: int(nr) - 3] = True
+    opening[max(0, lm["neck_y"] - collar_h): lm["neck_front_y"] + 90, int(nl) + 4: int(nr) - 3] = True
 
     return FitPlan(
         cat.name, "upper", agn, protect, tee.copy(), (0, 0, W, H),

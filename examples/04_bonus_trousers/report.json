@@ -1,0 +1,233 @@
+{
+  "status": "pass",
+  "flags": [],
+  "name": "men-pants-olive-cargo",
+  "version": "0.1.0",
+  "inputs": {
+    "product": "Mens_Virtual_Try_On_Assets/products/04_men_pants/olive_cargo.png",
+    "details": [],
+    "mannequin": "men_mannequin",
+    "category": "trousers",
+    "closure_instruction": null,
+    "product_metrics": {
+      "format": "PNG",
+      "mode": "RGB",
+      "size": [
+        627,
+        627
+      ],
+      "laplacian_var": 148.91
+    },
+    "product_segmentation": {
+      "bg_rgb": [
+        232.0,
+        231.0,
+        231.0
+      ],
+      "bg_std": 0.59,
+      "edge_contrast": 262.0,
+      "coverage": 0.364,
+      "edge_px": 4784
+    },
+    "product_shape": {
+      "height": 570,
+      "width": 299,
+      "aspect": 1.906,
+      "waist_width": 222,
+      "length_to_waist": 2.568,
+      "crotch_frac": 0.444,
+      "hem_to_waist": 1.079,
+      "length_guess": "long"
+    }
+  },
+  "outputs": {
+    "mannequin": "men-pants-olive-cargo_mannequin.png",
+    "transparent": "men-pants-olive-cargo_transparent.png"
+  },
+  "fit": {
+    "length": "long",
+    "hem_y": 1236,
+    "hem_est": 1262.6,
+    "hem_margin": 20,
+    "crop": [
+      297,
+      588,
+      815,
+      1279
+    ]
+  },
+  "generation": {
+    "backend": {
+      "name": "catvton",
+      "rendered_on": "Colab T4",
+      "post_processed_with": "replay"
+    },
+    "seeds": [
+      42,
+      7,
+      123,
+      2024
+    ],
+    "steps": 50,
+    "guidance": 2.5,
+    "selected_candidate": 2,
+    "ranking": [
+      {
+        "candidate": 2,
+        "score": 7.71,
+        "delta_e": 7.71,
+        "off_palette": 0.0,
+        "garment_lab_median": [
+          43.69,
+          -1.79,
+          14.03
+        ],
+        "uncovered_base": 0.0,
+        "residue": 0.0,
+        "area_ratio": 0.853,
+        "clipped": 0.0,
+        "fragments": 0,
+        "fill": {
+          "filled_px": 2505,
+          "left_exposed_px": 0
+        },
+        "colour_sep": 14.38
+      },
+      {
+        "candidate": 1,
+        "score": 8.72,
+        "delta_e": 8.52,
+        "off_palette": 0.0008,
+        "garment_lab_median": [
+          44.68,
+          -1.52,
+          11.36
+        ],
+        "uncovered_base": 0.0,
+        "residue": 0.0001,
+        "area_ratio": 0.865,
+        "clipped": 0.0,
+        "fragments": 0,
+        "fill": {
+          "filled_px": 2450,
+          "left_exposed_px": 0
+        },
+        "colour_sep": 14.38
+      },
+      {
+        "candidate": 3,
+        "score": 9.28,
+        "delta_e": 8.98,
+        "off_palette": 0.0013,
+        "garment_lab_median": [
+          45.42,
+          -2.09,
+          12.78
+        ],
+        "uncovered_base": 0.0,
+        "residue": 0.0001,
+        "area_ratio": 0.871,
+        "clipped": 0.0,
+        "fragments": 0,
+        "fill": {
+          "filled_px": 3319,
+          "left_exposed_px": 0
+        },
+        "colour_sep": 14.38
+      },
+      {
+        "candidate": 0,
+        "score": 9.97,
+        "delta_e": 9.83,
+        "off_palette": 0.0005,
+        "garment_lab_median": [
+          46.25,
+          -1.75,
+          11.04
+        ],
+        "uncovered_base": 0.0,
+        "residue": 0.0001,
+        "area_ratio": 0.822,
+        "clipped": 0.0,
+        "fragments": 0,
+        "fill": {
+          "filled_px": 3763,
+          "left_exposed_px": 0
+        },
+        "colour_sep": 14.38
+      }
+    ]
+  },
+  "extraction": {
+    "parser": true,
+    "band": 3,
+    "semi_px": 8493,
+    "color_correction": {
+      "applied": true,
+      "delta_lab": [
+        -5.86,
+        -1.76,
+        -1.4
+      ]
+    },
+    "composite": {
+      "opaque_px": 112635,
+      "semi_px": 6384,
+      "shadow_px": 11651
+    }
+  },
+  "metrics": {
+    "delta_e": 1.9,
+    "off_palette": 0.0,
+    "garment_lab_median": [
+      37.76,
+      -3.59,
+      12.75
+    ],
+    "uncovered_base": 0.0027,
+    "residue": 0.0,
+    "area_ratio": 0.855,
+    "clipped": 0.0,
+    "fragments": 0
+  },
+  "alignment": {
+    "canvas_size": [
+      1122,
+      1402
+    ],
+    "mannequin_size": [
+      1122,
+      1402
+    ],
+    "transparent_size": [
+      1122,
+      1402
+    ],
+    "sizes_match": true,
+    "transparent_mode": "RGBA",
+    "opaque_pixels": 112635,
+    "opaque_pixels_identical": true,
+    "overlay_on_base_max_diff_excl_shadow": 0,
+    "overlay_on_base_max_diff_opaque": 0,
+    "background_alpha_zero_px": 1454025,
+    "halo_L": 2.14
+  },
+  "timings_s": {
+    "load": 0.09,
+    "prep": 0.87,
+    "generate": 0.8,
+    "rank": 24.56,
+    "matte_composite": 1.06,
+    "qa": 1.59,
+    "total": 28.96
+  },
+  "timings_s_colab_t4": {
+    "load": 0.13,
+    "prep": 1.1,
+    "generate": 469.27,
+    "rank": 9.74,
+    "matte_composite": 1.61,
+    "qa": 3.53,
+    "total": 485.38
+  }
+}

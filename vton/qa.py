@@ -13,6 +13,7 @@ from .masks import FitPlan
 # thresholds (tuned on the supplied assets; see WRITEUP.md)
 T = {
     "delta_e_review": 8.0,  # median CIEDE2000 product vs rendered garment
+    "off_palette_review": 0.04,  # share of garment pixels whose colour is not in the product
     "uncovered_review": 0.02,  # fraction of base garment left visible
     "halo_review": 10.0,  # mean |L*| edge vs interior (straight-alpha colours)
     "residue_review": 0.01,  # fraction of garment pixels that look like plaster/background
@@ -95,12 +96,15 @@ def fragments(alpha: np.ndarray) -> int:
 
 
 def candidate_metrics(gen_rgb: np.ndarray, alpha: np.ndarray, plan: FitPlan, base: np.ndarray,
-                      base_masks: dict, product_lab_median) -> dict:
+                      base_masks: dict, product_lab_median, palette: np.ndarray | None = None) -> dict:
+    from .matting import off_palette_fraction
+
     sel = alpha >= 0.99
     lab = robust_lab_stats(gen_rgb, sel)["median"] if sel.sum() > 100 else [0, 0, 0]
     allowed = plan.agnostic.sum()
     m = {
         "delta_e": round(delta_e(lab, product_lab_median), 2),
+        "off_palette": round(off_palette_fraction(gen_rgb, sel, palette), 4) if palette is not None else 0.0,
         "garment_lab_median": [round(v, 2) for v in lab],
         "uncovered_base": round(coverage(alpha, plan), 4),
         "residue": round(residue(gen_rgb, alpha, base, base_masks, product_lab_median), 4),
@@ -115,6 +119,7 @@ def candidate_score(m: dict) -> float:
     """Lower is better. Weighted toward colour fidelity and full coverage of the base garment."""
     return (
         m["delta_e"] * 1.0
+        + m.get("off_palette", 0.0) * 200  # invented colours/parts (e.g. an undershirt) hurt fidelity
         + m["uncovered_base"] * 300
         + m["residue"] * 400
         + max(0.0, 0.6 - m["area_ratio"]) * 40
@@ -151,6 +156,8 @@ def review_flags(m: dict, final: dict) -> list[str]:
     f = []
     if m["delta_e"] > T["delta_e_review"]:
         f.append(f"fidelity:colour_shift(dE={m['delta_e']})")
+    if m.get("off_palette", 0.0) > T["off_palette_review"]:
+        f.append(f"fidelity:colours_not_in_product({m['off_palette']:.1%})")
     if m["uncovered_base"] > T["uncovered_review"]:
         f.append(f"fit:base_garment_visible({m['uncovered_base']:.1%})")
     if m["residue"] > T["residue_review"]:
